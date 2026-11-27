@@ -1,4 +1,5 @@
 import getpass
+import os
 from pathlib import Path
 
 import psycopg
@@ -26,10 +27,10 @@ OUTPUT_FILE = (
 # POSTGRESQL SETTINGS
 # =========================================================
 
-DB_NAME = "customer_support_analytics"
-DB_USER = "postgres"
-DB_HOST = "localhost"
-DB_PORT = "5432"
+DB_NAME = os.getenv("DB_NAME", "customer_support_analytics")
+DB_USER = os.getenv("DB_USER", "postgres")
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_PORT = os.getenv("DB_PORT", "5432")
 
 
 password = getpass.getpass(
@@ -219,19 +220,26 @@ avg_resolution = kpis[3]
 sla_compliance = kpis[4]
 
 
+if not team_rows:
+    raise RuntimeError(
+        "No combined team performance rows found. "
+        "Ensure agents, tickets, and qa_evaluations tables are populated."
+    )
+
+
 highest_backlog_team = max(
     team_rows,
-    key=lambda row: row[2]
+    key=lambda row: row[2] if row[2] is not None else -1
 )
 
 lowest_sla_team = min(
     team_rows,
-    key=lambda row: row[3]
+    key=lambda row: row[3] if row[3] is not None else float("inf")
 )
 
 lowest_qa_team = min(
     team_rows,
-    key=lambda row: row[5]
+    key=lambda row: row[5] if row[5] is not None else float("inf")
 )
 
 

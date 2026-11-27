@@ -1,5 +1,6 @@
 import csv
 import getpass
+import os
 from pathlib import Path
 
 import psycopg
@@ -7,11 +8,12 @@ import psycopg
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
+SCHEMA_FILE = PROJECT_ROOT / "sql" / "schema.sql"
 
-DB_NAME = "customer_support_analytics"
-DB_USER = "postgres"
-DB_HOST = "localhost"
-DB_PORT = "5432"
+DB_NAME = os.getenv("DB_NAME", "customer_support_analytics")
+DB_USER = os.getenv("DB_USER", "postgres")
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_PORT = os.getenv("DB_PORT", "5432")
 
 
 password = getpass.getpass("PostgreSQL password: ")
@@ -28,6 +30,12 @@ with psycopg.connect(
     with connection.cursor() as cursor:
 
         print("Connected to PostgreSQL.")
+
+        # Ensure schema tables exist before truncating/loading
+        cursor.execute("SELECT to_regclass('public.agents');")
+        if cursor.fetchone()[0] is None:
+            print("Schema tables not found. Applying sql/schema.sql...")
+            cursor.execute(SCHEMA_FILE.read_text(encoding="utf-8"))
 
         # Clear existing data in the correct dependency order
         cursor.execute("""

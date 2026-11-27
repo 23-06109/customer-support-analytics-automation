@@ -89,7 +89,7 @@ Download or clone this repository. Use a **dedicated local demonstration databas
    python -m venv .venv
    # Windows PowerShell: .\.venv\Scripts\Activate.ps1
    # macOS/Linux: source .venv/bin/activate
-   python -m pip install "psycopg[binary]" openpyxl
+   python -m pip install -r requirements.txt
    ```
 
 2. Create the database and apply its schema using PostgreSQL's command-line tools (or run the equivalent steps in pgAdmin):
@@ -108,13 +108,13 @@ Download or clone this repository. Use a **dedicated local demonstration databas
    python src/generate_ai_prompt.py
    ```
 
-`src/load_database.py`, `src/generate_excel_report.py`, and `src/generate_briefing.py` prompt for the PostgreSQL password. The host, port, user, and database name are written in those files: `localhost`, port `5432`, user `postgres`, and database `customer_support_analytics`. If your local PostgreSQL settings differ, change those values in the three scripts. `src/generate_ai_prompt.py` reads `reports/management_briefing.txt` and does not connect to the database. `src/generate_report.py` uses the same connection settings and only prints the overall KPIs. It is not required for the Excel report or the briefing.
+`src/load_database.py`, `src/generate_excel_report.py`, and `src/generate_briefing.py` prompt for the PostgreSQL password. The default connection settings are `localhost`, port `5432`, user `postgres`, and database `customer_support_analytics`, and can be overridden with `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_NAME` environment variables (see [.env.example](.env.example)). `src/generate_ai_prompt.py` reads `reports/management_briefing.txt` and does not connect to the database. `src/generate_report.py` uses the same connection settings and only prints the overall KPIs. It is not required for the Excel report or the briefing.
 
 Close the existing Excel report before overwriting it. Outputs are written to `reports/`.
 
 The optional [data generators](src) create agents, tickets, and QA records in that order: `generate_data.py`, `generate_tickets.py`, `generate_qa.py`. They overwrite the sample CSVs. The reporting steps above do not require regenerating data.
 
-[Portfolio overview](https://github.com/23-06109#selected-projects)
+[Portfolio overview](https://github.com/23-06109#portfolio)
 
 ## Work with me
 

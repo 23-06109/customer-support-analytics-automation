@@ -1,4 +1,5 @@
 import getpass
+import os
 from pathlib import Path
 
 import psycopg
@@ -33,10 +34,10 @@ OUTPUT_FILE = (
 # POSTGRESQL SETTINGS
 # =========================================================
 
-DB_NAME = "customer_support_analytics"
-DB_USER = "postgres"
-DB_HOST = "localhost"
-DB_PORT = "5432"
+DB_NAME = os.getenv("DB_NAME", "customer_support_analytics")
+DB_USER = os.getenv("DB_USER", "postgres")
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_PORT = os.getenv("DB_PORT", "5432")
 
 
 # =========================================================
@@ -658,17 +659,19 @@ ws_kpi["B6"].fill = (
     WARNING_FILL
 )
 
-if float(kpi_result[5]) < 80:
+if kpi_result[5] is not None:
 
-    ws_kpi["B8"].fill = (
-        WARNING_FILL
-    )
+    if float(kpi_result[5]) < 80:
 
-else:
+        ws_kpi["B8"].fill = (
+            WARNING_FILL
+        )
 
-    ws_kpi["B8"].fill = (
-        GOOD_FILL
-    )
+    else:
+
+        ws_kpi["B8"].fill = (
+            GOOD_FILL
+        )
 
 
 # KPI column sizes
@@ -805,47 +808,51 @@ for row_number in range(
 
     # SLA performance
 
-    if sla_cell.value < 70:
+    if sla_cell.value is not None:
 
-        sla_cell.fill = (
-            POOR_FILL
-        )
+        if sla_cell.value < 70:
 
-    elif sla_cell.value < 80:
+            sla_cell.fill = (
+                POOR_FILL
+            )
 
-        sla_cell.fill = (
-            NEUTRAL_FILL
-        )
+        elif sla_cell.value < 80:
 
-    else:
+            sla_cell.fill = (
+                NEUTRAL_FILL
+            )
 
-        sla_cell.fill = (
-            GOOD_FILL
-        )
+        else:
+
+            sla_cell.fill = (
+                GOOD_FILL
+            )
 
     # QA pass rate
 
-    if qa_cell.value < 75:
+    if qa_cell.value is not None:
 
-        qa_cell.fill = (
-            POOR_FILL
-        )
+        if qa_cell.value < 75:
 
-    elif qa_cell.value < 85:
+            qa_cell.fill = (
+                POOR_FILL
+            )
 
-        qa_cell.fill = (
-            NEUTRAL_FILL
-        )
+        elif qa_cell.value < 85:
 
-    else:
+            qa_cell.fill = (
+                NEUTRAL_FILL
+            )
 
-        qa_cell.fill = (
-            GOOD_FILL
-        )
+        else:
+
+            qa_cell.fill = (
+                GOOD_FILL
+            )
 
     # Critical errors
 
-    if critical_cell.value > 0:
+    if critical_cell.value is not None and critical_cell.value > 0:
 
         critical_cell.fill = (
             CRITICAL_FILL
